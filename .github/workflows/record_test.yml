@@ -2,8 +2,8 @@ name: Grabar Radio JR
 
 on:
   schedule:
-    # 18:10 UTC equivale a la 1:10 PM en hora de Perú (UTC-5)
-    - cron: '30 22 * * *'
+    # 22:30 UTC equivale a las 5:30 PM en hora de Perú (UTC-5) todos los sábados
+    - cron: '30 22 * * 6'
   workflow_dispatch:
 
 jobs:
@@ -19,7 +19,7 @@ jobs:
       - name: Grabar radio durante 60 segundos
         run: |
           FECHA=$(TZ="America/Lima" date +"%Y-%m-%d_%H-%M")
-          ffmpeg -y -i "http://tupanel.info/stream/radiojr/stream" -t 60 -c copy "radiojr_${FECHA}.aac"
+          ffmpeg -y -reconnect 1 -reconnect_streamed 1 -reconnect_delay_max 5 -i "http://tupanel.info/stream/radiojr/stream" -t 10800 -c copy "radiojr_${FECHA}.aac"
 
       - name: Guardar grabación como Artifact
         uses: actions/upload-artifact@v4
